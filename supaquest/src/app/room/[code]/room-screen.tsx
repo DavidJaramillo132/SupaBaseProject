@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Challenge } from "@/components/challenge";
 import { Door } from "@/components/door";
 import { Header } from "@/components/header";
+import { LEVEL_SPRITES, Sprite } from "@/components/pixel/sprite";
 import { PlayersBar } from "@/components/players-bar";
 import { LEVELS, MAX_LIVES, MAX_PLAYERS } from "@/domain/levels";
 import type { Room } from "@/domain/types";
@@ -46,35 +47,40 @@ export function RoomScreen() {
   return (
     <Shell
       right={
-        <div className="flex items-center gap-4 text-sm sm:gap-6">
-          <span className="hidden text-mute sm:inline">
-            Sala <span className="font-mono text-ink">{room.code}</span>
+        <div className="flex items-center gap-5">
+          <span className="hidden font-mono text-sm text-mute sm:inline">
+            SALA <span className="text-ink">{room.code}</span>
           </span>
-          <span className="flex items-center gap-1.5 text-danger" aria-label={`${room.lives} vidas de ${MAX_LIVES}`}>
+          <span className="flex items-center gap-1.5" role="img" aria-label={`${room.lives} vidas de ${MAX_LIVES}`}>
             {Array.from({ length: MAX_LIVES }, (_, i) => (
-              <svg key={i} width="16" height="16" viewBox="0 0 24 24" fill={i < room.lives ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" />
-              </svg>
+              <Sprite key={i} name={i < room.lives ? "heart" : "heartEmpty"} scale={3} />
             ))}
           </span>
         </div>
       }
     >
-      {error && <p role="alert" className="text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="text-danger">
+          {error}
+        </p>
+      )}
+
+      {room.status === "playing" && <Progress current={room.currentLevel} />}
 
       {room.status === "waiting" && <Waiting code={room.code} />}
 
       {room.status === "playing" && (
-        <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
-          <section className="flex flex-col items-center justify-center gap-5 rounded-lg border border-hairline bg-panel p-8">
+        <div className="grid gap-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-12">
+          <section className="px-panel flex flex-col items-center justify-center gap-6 p-8">
             <Door open={false} />
             <div className="text-center">
-              <p className="text-xs uppercase tracking-[0.14em] text-mute">
-                Sala {room.currentLevel + 1} de {LEVELS.length} · {level.concept}
+              <p className="flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-primary">
+                <Sprite name={LEVEL_SPRITES[level.id]} scale={2} />
+                {level.concept}
               </p>
-              <h1 className="mt-2 text-2xl font-medium tracking-tight">{level.name}</h1>
+              <h1 className="mt-3 text-3xl font-bold">{level.name}</h1>
             </div>
-            <p className="text-sm text-mute">Ambos deben acertar para abrir la puerta</p>
+            <p className="text-center text-sm text-mute">Ambos deben acertar para abrir la puerta</p>
           </section>
           <Challenge key={level.id} level={level} code={room.code} solved={room.solvedBy.includes(player.id)} />
         </div>
@@ -88,11 +94,36 @@ export function RoomScreen() {
   );
 }
 
+function Progress({ current }: { current: number }) {
+  return (
+    <ol className="flex items-center gap-2" aria-label={`Sala ${current + 1} de ${LEVELS.length}`}>
+      {LEVELS.map((l, i) => {
+        const state = i < current ? "done" : i === current ? "now" : "next";
+        return (
+          <li key={l.id} className="flex flex-1 items-center gap-2">
+            <span
+              className={`flex h-11 w-11 shrink-0 items-center justify-center ${
+                state === "now" ? "bg-primary/15 outline-3 outline-primary" : state === "done" ? "bg-primary/10" : "bg-panel opacity-40"
+              }`}
+              title={l.name}
+            >
+              <Sprite name={LEVEL_SPRITES[l.id]} scale={2.5} />
+            </span>
+            {i < LEVELS.length - 1 && (
+              <span className={`h-1 flex-1 ${i < current ? "bg-primary" : "bg-hairline"}`} aria-hidden="true" />
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Shell({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <>
       <Header right={right} />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-5 pb-10 pt-4 sm:px-8">{children}</main>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pb-14 pt-4 sm:px-8">{children}</main>
     </>
   );
 }
@@ -100,9 +131,10 @@ function Shell({ children, right }: { children: React.ReactNode; right?: React.R
 function Message({ title }: { title: string }) {
   return (
     <Shell>
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-        <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
-        <Link href="/" className="btn inline-flex h-12 items-center rounded-sm bg-primary px-6 font-medium text-on-primary hover:bg-primary-deep">
+      <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
+        <Door open={false} scale={8} />
+        <h1 className="text-4xl font-bold">{title}</h1>
+        <Link href="/" className="px-btn text-lg no-underline">
           Ver salas disponibles
         </Link>
       </div>
@@ -113,12 +145,20 @@ function Message({ title }: { title: string }) {
 function Waiting({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <section className="enter flex flex-1 flex-col items-center justify-center gap-6 rounded-lg border border-hairline bg-panel px-6 py-16 text-center">
-      <span className="flex items-center gap-2 text-sm text-warn">
-        <span className="live-dot h-2 w-2 rounded-full bg-warn" aria-hidden="true" />
-        Esperando a otro jugador
-      </span>
-      <h1 className="font-mono text-6xl font-semibold tracking-[0.12em] sm:text-7xl">{code}</h1>
+    <section className="px-panel enter flex flex-1 flex-col items-center justify-center gap-7 px-6 py-16 text-center">
+      <div className="flex items-end gap-6">
+        <span className="bob">
+          <Sprite name="player" scale={7} />
+        </span>
+        <Door open={false} scale={8} />
+        <span className="opacity-40">
+          <Sprite name="player" scale={7} colors={{ p: "#3a3a3a", P: "#2a2a2a", d: "#1c1c1c" }} />
+        </span>
+      </div>
+      <p className="flex items-center gap-2 text-warn">
+        <span className="blink">▶</span> Esperando a otro jugador
+      </p>
+      <h1 className="font-mono text-6xl font-semibold tracking-[0.2em] text-primary sm:text-7xl">{code}</h1>
       <p className="max-w-sm text-mute">La sala ya aparece en la lista. También puedes compartir el enlace.</p>
       <button
         type="button"
@@ -126,7 +166,7 @@ function Waiting({ code }: { code: string }) {
           navigator.clipboard.writeText(window.location.href);
           setCopied(true);
         }}
-        className="btn h-11 rounded-sm border border-hairline-strong px-5 text-sm hover:border-primary"
+        className="px-btn px-btn-ghost"
       >
         {copied ? "Enlace copiado" : "Copiar enlace"}
       </button>
@@ -136,15 +176,17 @@ function Waiting({ code }: { code: string }) {
 
 function Ending({ won }: { won: boolean }) {
   return (
-    <section className="enter flex flex-1 flex-col items-center justify-center gap-6 rounded-lg border border-hairline bg-panel px-6 py-16 text-center">
+    <section className="px-panel enter flex flex-1 flex-col items-center justify-center gap-7 px-6 py-16 text-center">
       <Door open={won} />
-      <h1 className="text-4xl font-medium tracking-tight">{won ? "¡Escaparon!" : "Se acabaron las vidas."}</h1>
+      <h1 className={`text-5xl font-bold ${won ? "text-primary" : "text-danger"}`}>
+        {won ? "¡Escaparon!" : "Game over"}
+      </h1>
       <p className="max-w-md text-mute">
         {won
           ? "Superaron Postgres, Auth, RLS, Realtime y Webhooks."
-          : "La puerta sigue cerrada. Creen otra sala y vuelvan a intentarlo."}
+          : "Se acabaron las vidas. Creen otra sala y vuelvan a intentarlo."}
       </p>
-      <Link href="/" className="btn inline-flex h-12 items-center rounded-sm bg-primary px-6 font-medium text-on-primary hover:bg-primary-deep">
+      <Link href="/" className="px-btn text-lg no-underline">
         Volver a las salas
       </Link>
     </section>

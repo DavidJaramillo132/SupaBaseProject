@@ -1,76 +1,156 @@
 @import "tailwindcss";
 
-/* Tokens adapted from the Supabase-inspired DESIGN.md (awesome-design-md catalog), dark variant. */
+/* Supabase palette (awesome-design-md: supabase/DESIGN.md), rendered as pixel art. */
 @theme inline {
-  --color-canvas: #171717;
+  --color-canvas: #121212;
   --color-panel: #1c1c1c;
-  --color-panel-soft: #202020;
+  --color-panel-soft: #232323;
   --color-hairline: #2e2e2e;
   --color-hairline-strong: #3e3e3e;
   --color-ink: #ededed;
   --color-mute: #a0a0a0;
   --color-primary: #3ecf8e;
   --color-primary-deep: #24b47e;
-  --color-on-primary: #171717;
+  --color-primary-shade: #17734f;
+  --color-on-primary: #0c0c0c;
   --color-danger: #f87171;
   --color-warn: #fbbf24;
   --color-p2: #60a5fa;
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-pixel);
+  --font-pixel: var(--font-pixelify);
   --font-mono: var(--font-geist-mono);
-  --radius-sm: 6px;
-  --radius-lg: 12px;
 }
 
 body {
-  background: var(--color-canvas);
+  background-color: var(--color-canvas);
+  /* Pixel grid ground. */
+  background-image:
+    linear-gradient(rgb(62 207 142 / 0.05) 2px, transparent 2px),
+    linear-gradient(90deg, rgb(62 207 142 / 0.05) 2px, transparent 2px);
+  background-size: 32px 32px;
   color: var(--color-ink);
 }
 
-/* Motion layer: buttons step on hover and press on click, linked cards lift 2px. */
-.btn {
-  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+/* Notched pixel frame: 4px border with cut corners plus a hard drop shadow. */
+.px-panel {
+  --edge: var(--color-hairline-strong);
+  background: var(--color-panel);
+  box-shadow:
+    0 -4px 0 0 var(--edge),
+    0 4px 0 0 var(--edge),
+    -4px 0 0 0 var(--edge),
+    4px 0 0 0 var(--edge),
+    8px 12px 0 0 rgb(0 0 0 / 0.55);
 }
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+.px-panel-flat {
+  --edge: var(--color-hairline);
+  background: var(--color-canvas);
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge);
 }
-.btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.98);
+
+/* Pixel button: steps up on hover, sinks into its shadow when pressed. */
+.px-btn {
+  --face: var(--color-primary);
+  --side: var(--color-primary-shade);
+  --text: var(--color-on-primary);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--face);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    0 -4px 0 0 var(--face),
+    -4px 0 0 0 var(--face),
+    4px 0 0 0 var(--face),
+    0 4px 0 0 var(--face),
+    0 10px 0 0 var(--side),
+    -4px 6px 0 0 var(--side),
+    4px 6px 0 0 var(--side);
+  transform: translateY(0);
+  transition: transform 90ms steps(2), box-shadow 90ms steps(2), background-color 90ms steps(2);
 }
+.px-btn:hover:not(:disabled) {
+  --face: #57dba0;
+  transform: translateY(-2px);
+}
+.px-btn:active:not(:disabled) {
+  transform: translateY(6px);
+  box-shadow:
+    0 -4px 0 0 var(--face),
+    -4px 0 0 0 var(--face),
+    4px 0 0 0 var(--face),
+    0 4px 0 0 var(--face);
+}
+.px-btn:disabled {
+  --face: #3a3a3a;
+  --side: #242424;
+  --text: #8a8a8a;
+  cursor: not-allowed;
+}
+.px-btn-ghost {
+  --face: var(--color-panel-soft);
+  --side: #0c0c0c;
+  --text: var(--color-ink);
+}
+.px-btn-ghost:hover:not(:disabled) {
+  --face: #2c2c2c;
+}
+.px-btn-warn {
+  --face: var(--color-warn);
+  --side: #a17414;
+}
+.px-btn-warn:hover:not(:disabled) {
+  --face: #fcd05a;
+}
+
+/* Linked tiles lift 2px. */
 .lift {
-  transition: transform 180ms ease, border-color 180ms ease;
+  transition: transform 120ms steps(2);
 }
 .lift:hover {
   transform: translateY(-2px);
 }
 
-/* The hero enters once on load. */
+/* The hero enters once on load, in pixel steps. */
 @keyframes enter {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
-.enter {
-  animation: enter 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.enter-2 { animation-delay: 80ms; }
-.enter-3 { animation-delay: 160ms; }
+.enter { animation: enter 480ms steps(6) both; }
+.enter-2 { animation-delay: 90ms; }
+.enter-3 { animation-delay: 180ms; }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-.live-dot { animation: pulse-dot 2.8s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.blink { animation: blink 1.2s steps(1) infinite; }
 
-@keyframes door-open {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0.08); }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.bob { animation: bob 1.6s steps(2) infinite; }
+
+@keyframes shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
 }
-.door-open { transform-origin: left center; animation: door-open 700ms ease-in forwards; }
+.shake { animation: shake 240ms steps(2) 2; }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .lift, .enter, .live-dot, .door-open { animation: none !important; transition: none !important; }
+  .px-btn, .lift, .enter, .blink, .bob, .shake { animation: none !important; transition: none !important; }
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-warn);
+  outline-offset: 6px;
 }
+
+.pixelated { image-rendering: pixelated; }

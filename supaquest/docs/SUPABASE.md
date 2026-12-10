@@ -1,8 +1,8 @@
 # SupaQuest – Supabase backend spec
 
-> Hand-off document for the agent that implements the Supabase side.
-> The frontend (Next.js, `src/`) is done and runs against an in-browser mock.
-> Your job: build the database and `SupabaseGameRepository` so the same UI runs on Supabase with zero UI changes.
+> Implementation contract for the SupaQuest Supabase backend.
+> The frontend (Next.js, `src/`) uses the `GameRepository` contract and retains an in-browser mock when Supabase is not configured.
+> The database migration and `SupabaseGameRepository` implement this contract without UI changes.
 
 ## 1. What the game is
 

@@ -71,7 +71,7 @@ export function submitAnswer(
 }
 
 const ANIMALS = ["Pato", "Gato", "Zorro", "Búho", "Lobo", "Oso", "Tigre", "Panda"];
-const COLORS = ["Azul", "Rojo", "Verde", "Gris", "Dorado", "Violeta"];
+const COLORS = ["Azul", "Rojo", "Verde", "Gris", "Dorado", "Cian"];
 
 export function randomNickname(random: () => number = Math.random): string {
   const pick = (xs: string[]) => xs[Math.floor(random() * xs.length)];

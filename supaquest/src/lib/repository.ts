@@ -1,16 +1,26 @@
 "use client";
 
 import { LocalGameRepository } from "@/adapters/local/local-game-repository";
+import { SupabaseGameRepository } from "@/adapters/supabase/supabase-game-repository";
+import { getSupabaseClient, isSupabaseConfigured } from "@/adapters/supabase/supabase-client";
 import type { GameRepository } from "@/ports/game-repository";
 
 let instance: GameRepository | null = null;
 
+export function createRepository(useSupabase: boolean): GameRepository {
+  return useSupabase
+    ? new SupabaseGameRepository(getSupabaseClient())
+    : new LocalGameRepository();
+}
+
 /**
  * Single place that picks the backend.
- * TODO(supabase): when NEXT_PUBLIC_SUPABASE_URL is set, return new SupabaseGameRepository()
- * (see docs/SUPABASE.md). Until then the local mock is used.
+ * Supabase is selected only when both public configuration values are present.
+ * Otherwise, the local mock remains available without external setup.
  */
 export function getRepository(): GameRepository {
-  if (!instance) instance = new LocalGameRepository();
+  if (!instance) {
+    instance = createRepository(isSupabaseConfigured());
+  }
   return instance;
 }
